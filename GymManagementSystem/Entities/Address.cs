@@ -1,6 +1,6 @@
 ﻿namespace GymManagementSystem.Entities
 {
-    public abstract class Address
+    public  class Address
     {
         public int BuildingNumber { get; set; }
         public string City { get; set; } = default!;
