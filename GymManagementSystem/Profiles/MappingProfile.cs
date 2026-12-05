@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using GymManagementSystem.Entities;
 using GymManagementSystem.ViewModels.Members;
+using GymManagementSystem.ViewModels.Trainers;
 
 namespace GymManagementG04.Profiles
 {
@@ -9,7 +10,9 @@ namespace GymManagementG04.Profiles
         public MappingProfile()
         {
             MapMember();
+            MapTrainer();
         }
+
 
         private void MapMember()
         {
@@ -32,6 +35,62 @@ namespace GymManagementG04.Profiles
             City = src.City,
             Street = src.Street
            }));
+
+            CreateMap<Member, UpdateMemberViewModel>()
+            .ForMember(dest => dest.BuildingNumber, options => options.MapFrom(src => src.Address.BuildingNumber))
+            .ForMember(dest => dest.Street, options => options.MapFrom(src => src.Address.Street))
+            .ForMember(dest => dest.City, options => options.MapFrom(src => src.Address.City));
+
+
+            CreateMap<UpdateMemberViewModel, Member>()
+            .ForMember(dest => dest.Name, options => options.Ignore())
+            .AfterMap((src, dest) =>
+            {
+                    dest.Address.BuildingNumber = src.BuildingNumber;
+                    dest.Address.City = src.City;
+                    dest.Address.Street = src.Street;
+                    dest.UpdatedAt = DateTime.Now;
+            });
         }
+
+
+        private void MapTrainer()
+        {
+       
+            CreateMap<Trainer, TrainerViewModel>()
+                .ForMember(dest => dest.Gender, options => options.MapFrom(src => src.Gender.ToString()))
+                .ForMember(dest => dest.Specialties, options => options.MapFrom(src => src.Specialties.ToString()))
+                .ForMember(dest => dest.DateOfBirth, options => options.MapFrom(src => src.DateOfBirth.ToString()))
+                .ForMember(dest => dest.Address, options => options.MapFrom(src => $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.City}"));
+
+        
+            CreateMap<CreateTrainerViewModel, Trainer>()
+                .ForMember(dest => dest.HireDate, options => options.MapFrom(src => DateTime.Now))
+                .ForMember(dest => dest.Address, options => options.MapFrom(src => new Address()
+                {
+                    BuildingNumber = src.BuildingNumber,
+                    City = src.City,
+                    Street = src.Street
+                }));
+
+         
+            CreateMap<Trainer, TrainerToUpdateViewModel>()
+                .ForMember(dest => dest.BuildingNumber, options => options.MapFrom(src => src.Address.BuildingNumber))
+                .ForMember(dest => dest.Street, options => options.MapFrom(src => src.Address.Street))
+                .ForMember(dest => dest.City, options => options.MapFrom(src => src.Address.City));
+
+
+            CreateMap<TrainerToUpdateViewModel, Trainer>()
+                .ForMember(dest => dest.Name, options => options.Ignore())
+                .AfterMap((src, dest) =>
+                {
+                    dest.Address.BuildingNumber = src.BuildingNumber;
+                    dest.Address.City = src.City;
+                    dest.Address.Street = src.Street;
+                    dest.UpdatedAt = DateTime.Now;
+                });
+        }
+
+
     }
 }

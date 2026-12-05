@@ -34,7 +34,9 @@ namespace GymManagementSystem
             {
                 options.UseSqlServer(builder.Configuration.GetSection("ConnectionStrings")["DefaultConnection"]);
             });
-
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
 
 
             var app = builder.Build();
