@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using GymManagementSystem.Entities;
 using GymManagementSystem.ViewModels.Members;
+using GymManagementSystem.ViewModels.Memberships;
 using GymManagementSystem.ViewModels.Trainers;
 
 namespace GymManagementG04.Profiles
@@ -11,6 +12,7 @@ namespace GymManagementG04.Profiles
         {
             MapMember();
             MapTrainer();
+            MapMembership();
         }
 
 
@@ -89,6 +91,12 @@ namespace GymManagementG04.Profiles
                     dest.Address.Street = src.Street;
                     dest.UpdatedAt = DateTime.Now;
                 });
+        }
+
+
+        private void MapMembership()
+        {
+            CreateMap<MemberShip, MembershipViewModel>();
         }
 
 
