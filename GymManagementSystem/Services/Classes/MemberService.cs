@@ -13,11 +13,13 @@ namespace GymManagementSystem.Services.Classes
 
         private readonly IMemberRepository _memberRepo;
         private readonly IMapper _mapper;
+        private readonly IMembershipRepository _membershipRepo;
 
-        public MemberService(IMemberRepository memberRepo,IMapper mapper)
+        public MemberService(IMemberRepository memberRepo,IMapper mapper,IMembershipRepository membershipRepo)
         {
             _memberRepo = memberRepo;
             _mapper = mapper;
+            _membershipRepo = membershipRepo;
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
@@ -41,6 +43,22 @@ namespace GymManagementSystem.Services.Classes
       
             return result > 0;
   
+        }
+
+        public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepo.FirstOrDefaultAsync(M => M.Id == id, true, ct);
+
+            if (member is null)
+                return false;
+
+            var hasCurrentMemberships = await _membershipRepo.AnyAsync(
+                Mb => Mb.MemberId == id && Mb.EndDate > DateTime.Now, ct);
+
+            if (hasCurrentMemberships)
+                return false;
+
+            return await _memberRepo.DeleteAsync(member, ct) > 0;
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
@@ -80,5 +98,34 @@ namespace GymManagementSystem.Services.Classes
             //    MembershipEndDate = member.MemberShips.FirstOrDefault()?.EndDate.ToString()
             //};
         }
+
+        public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepo.FirstOrDefaultAsync(M => M.Id == id, false, ct);
+
+            return member is null ? null : _mapper.Map<UpdateMemberViewModel>(member);
+        }
+
+        public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default)
+        {
+            var member = await _memberRepo.FirstOrDefaultAsync(M => M.Id == id, true, ct);
+
+            if (member is null)
+                return false;
+
+            var isPhoneExists = await _memberRepo.AnyAsync(M => M.Phone == model.Phone && M.Id != id,  ct);
+            if (isPhoneExists)
+                return false;
+
+            var isEmailExists = await _memberRepo.AnyAsync(M => M.Email == model.Email && M.Id != id,ct);
+            if (isEmailExists)
+                return false;
+
+            _mapper.Map<UpdateMemberViewModel, Member>(model, member);
+            var result = await _memberRepo.UpdateAsync(ct);
+            return result > 0;
+        }
+
+
     }
 }

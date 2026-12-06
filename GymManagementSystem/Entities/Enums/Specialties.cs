@@ -2,7 +2,7 @@
 {
     public enum Specialties
     {
-        GeneralFitness = 1,
+        General_Fitness = 1,
         Yoga, 
         Boxing,
         CrossFit

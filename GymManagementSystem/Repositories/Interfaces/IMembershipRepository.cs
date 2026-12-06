@@ -1,10 +1,10 @@
-﻿using GymManagementSystem.Entities;
+using GymManagementSystem.Entities;
 using System.Linq.Expressions;
 
 namespace GymManagementSystem.Repositories.Interfaces
 {
-    public interface IMembershipRepository
+    public interface IMembershipRepository : IGenericRepository<MemberShip>
     {
-        Task<bool> AnyAsync(Expression<Func<MemberShip,bool>> predicate ,CancellationToken ct);
+        Task<IEnumerable<MemberShip>> GetAllMembershipsWithMemberAndPlanAsync(Expression<Func<MemberShip, bool>>? predicate = null,CancellationToken ct = default);
     }
 }
