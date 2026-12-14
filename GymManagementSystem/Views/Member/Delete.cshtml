@@ -1,4 +1,4 @@
-﻿@model MemberDetailsViewModel
+@model MemberDetailsViewModel
 
 @{
     ViewData["Title"] = "Delete member";
@@ -10,7 +10,7 @@
     <p>Their profile, photo and membership history will be removed. This can't be undone.</p>
 
     <div class="confirm-summary">
-        <img class="avatar" src="~/images/default-avatar.png" />
+        <img class="avatar" src="@Url.Action("Picture", "Member", new { id = Model.Id })" alt="@Model.Name" onerror="this.onerror=null;this.src='@Url.Content("~/images/default-avatar.png")'" />
         <div>
             <div class="fw-800">@Model.Name</div>
             <div class="muted" style="font-size:13.5px">@Model.Email · @Model.Phone</div>
@@ -30,4 +30,3 @@
         <button type="submit" class="btn-r btn-danger-r"><i class="bi bi-trash3"></i> Delete</button>
     </form>
 </div>
-

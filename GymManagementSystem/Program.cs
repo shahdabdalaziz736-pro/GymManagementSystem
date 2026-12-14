@@ -39,7 +39,8 @@ namespace GymManagementSystem
             builder.Services.AddScoped<ITrainerService, TrainerService>();
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IMembershipService, MembershipService>();
-
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<ISessionService, SessionService>();
 
             var app = builder.Build();
             await app.MigrateAndSeedAsync();
