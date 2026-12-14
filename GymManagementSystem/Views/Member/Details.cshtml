@@ -1,4 +1,4 @@
-﻿@model MemberDetailsViewModel
+@model MemberDetailsViewModel
 
 @{
     string css;
@@ -16,12 +16,12 @@
 
 <div class="card-r" style="margin-bottom:18px">
     <div class="profile-head">
-        <img class="avatar avatar-lg" src="~/images/default-avatar.png" />
+        <img class="avatar avatar-lg" src="@Url.Action("Picture", "Member", new { id = Model.Id })" alt="@Model.Name" onerror="this.onerror=null;this.src='@Url.Content("~/images/default-avatar.png")'" />
         <div>
             <h2>@Model.Name</h2>
             @if (Model.MembershipStatus is not null)
             {
-              
+
                 <span class="badge-r @css">@Model.MembershipStatus</span>
             }
             else

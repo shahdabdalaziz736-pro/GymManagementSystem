@@ -1,5 +1,4 @@
-﻿
- @model IEnumerable<MembershipViewModel>
+﻿@model IEnumerable<MembershipViewModel>
 
 @{
     ViewData["Title"] = "Memberships";
@@ -92,7 +91,7 @@
                             {
                                 <td class="actions">
                                     <form asp-action="Cancel" method="post" data-confirm="Cancel @item.MemberName's @item.PlanName membership?">
-                                        <input type="hidden" name="memberId" value="@item.MemberId" />
+                                        <input type="hidden" name="membershipId" value="@item.Id" />
                                         <button type="submit" class="btn-r btn-soft-danger btn-sm-r"><i class="bi bi-x-circle"></i> Cancel</button>
                                     </form>
                                 </td>
@@ -104,5 +103,3 @@
         </div>
     }
 </div>
-
-
