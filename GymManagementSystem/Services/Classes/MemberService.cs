@@ -14,12 +14,17 @@ namespace GymManagementSystem.Services.Classes
         private readonly IMemberRepository _memberRepo;
         private readonly IMapper _mapper;
         private readonly IMembershipRepository _membershipRepo;
-
-        public MemberService(IMemberRepository memberRepo,IMapper mapper,IMembershipRepository membershipRepo)
+        private readonly IAttachmentService _attachmentService;
+        private const string PhotosFolder = "MembersPictures";
+        public MemberService(IMemberRepository memberRepo,
+                        IMembershipRepository membershipRepo,
+                        IAttachmentService attachmentService,
+                        IMapper mapper)
         {
             _memberRepo = memberRepo;
-            _mapper = mapper;
             _membershipRepo = membershipRepo;
+            _attachmentService = attachmentService;
+            _mapper = mapper;
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
@@ -36,11 +41,19 @@ namespace GymManagementSystem.Services.Classes
             if (isEmailExists)
                 return false;
 
+           
+            await using var photoStream = model.PhotoFile.OpenReadStream();
+            var photo = await _attachmentService.UploadAsync(photoStream, model.PhotoFile.FileName, PhotosFolder, ct);
+            if (string.IsNullOrEmpty(photo))
+                return false;
+
             var member = _mapper.Map<Member>(model);
+            member.Photo = photo;
 
             var result = await _memberRepo.AddAsync(member, ct);
+            if (result == 0)
+                _attachmentService.Delete(photo, PhotosFolder);
 
-      
             return result > 0;
   
         }
@@ -124,6 +137,11 @@ namespace GymManagementSystem.Services.Classes
             _mapper.Map<UpdateMemberViewModel, Member>(model, member);
             var result = await _memberRepo.UpdateAsync(ct);
             return result > 0;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int id, CancellationToken ct = default)
+        {
+            return await _memberRepo.GetPhotoAsync(id, ct);
         }
 
 

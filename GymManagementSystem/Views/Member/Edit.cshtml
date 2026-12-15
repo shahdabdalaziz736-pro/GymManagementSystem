@@ -1,13 +1,16 @@
-﻿@model UpdateMemberViewModel
+@model UpdateMemberViewModel
 
 @{
     ViewData["Title"] = "Edit member";
 }
 
 <div class="page-head">
-    <div>
-        <h1 class="page-title">Edit member</h1>
-        <p class="page-sub">Update contact details for <strong>@Model.Name</strong>. The name can't be changed.</p>
+    <div style="display:flex;align-items:center;gap:16px">
+        <img class="avatar avatar-lg" src="@Url.Action("Picture", "Member", new { id = ViewContext.RouteData.Values["id"] })" alt="@Model.Name" onerror="this.onerror=null;this.src='@Url.Content("~/images/default-avatar.png")'" />
+        <div>
+            <h1 class="page-title">Edit member</h1>
+            <p class="page-sub">Update contact details for <strong>@Model.Name</strong>. The name can't be changed.</p>
+        </div>
     </div>
 </div>
 
