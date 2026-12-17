@@ -1,21 +1,8 @@
-﻿@model IEnumerable<MembershipViewModel>
-
+@model IEnumerable<MembershipViewModel>
 @{
     ViewData["Title"] = "Memberships";
 }
-@if (TempData["SuccessMessage"] is not null || TempData["ErrorMessage"] is not null)
-{
-    <div class="toasts" role="status" aria-live="polite">
-        @if (TempData["SuccessMessage"] is not null)
-        {
-            <div class="toast-r"><i class="bi bi-check-circle-fill"></i><span>@TempData["SuccessMessage"]</span><button type="button" aria-label="Close">&times;</button></div>
-        }
-        @if (TempData["ErrorMessage"] is not null)
-        {
-            <div class="toast-r error"><i class="bi bi-exclamation-circle-fill"></i><span>@TempData["ErrorMessage"]</span><button type="button" aria-label="Close">&times;</button></div>
-        }
-    </div>
-}
+
 <div class="page-head">
     <div>
         <h1 class="page-title">Memberships</h1>
@@ -62,6 +49,13 @@
                     {
                         var totalDays = Math.Max(1, (item.EndDate - item.StartDate).TotalDays);
                         var used = item.Status == "Active" ? Math.Clamp((DateTime.Now - item.StartDate).TotalDays / totalDays * 100, 0, 100) : 0;
+                        var css = item.Status switch
+                        {
+                            "Active" => "badge-ok",
+                            "Upcoming" => "badge-info",
+                            "Expired" => "badge-warn",
+                            _ => "badge-mute"
+                        };
                         <tr data-search-item>
                             <td>
                                 <div class="person">
@@ -69,33 +63,22 @@
                                     <a class="person-name" asp-controller="Member" asp-action="Details" asp-route-id="@item.MemberId">@item.MemberName</a>
                                 </div>
                             </td>
-                            <td class="fw-800" style="color:var(--route-navy)">@item.PlanName</td>
+                            <td class="plan-cell">@item.PlanName</td>
                             <td class="muted">@item.StartDate.ToString("d MMM yyyy") → @item.EndDate.ToString("d MMM yyyy")</td>
                             <td>
-                                <div style="font-weight:700;color:var(--ink);font-size:13.5px;margin-bottom:6px">@item.RemainingDays days</div>
+                                <div style="font-weight:600;color:var(--ink);font-size:13.5px;margin-bottom:6px">@item.RemainingDays days</div>
                                 <div class="progress-r"><span style="width:@((int)used)%"></span></div>
                             </td>
-                            <td>
-                                @{
-                                    var css = @item.Status switch
-                                    {
-                                        "Active" => "badge-ok",
-                                        "Upcoming" => "badge-info",
-                                        "Expired" => "badge-warn",
-                                        _ => "badge-mute"
-                                    };
-                                }
-                                <span class="badge-r @css">@item.Status</span>
-                            </td>
-                            @if (item.Status != "Expired")
-                            {
-                                <td class="actions">
+                            <td><span class="badge-r @css">@item.Status</span></td>
+                            <td class="actions">
+                                @if (item.Status != "Expired")
+                                {
                                     <form asp-action="Cancel" method="post" data-confirm="Cancel @item.MemberName's @item.PlanName membership?">
                                         <input type="hidden" name="membershipId" value="@item.Id" />
                                         <button type="submit" class="btn-r btn-soft-danger btn-sm-r"><i class="bi bi-x-circle"></i> Cancel</button>
                                     </form>
-                                </td>
-                            }
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>
