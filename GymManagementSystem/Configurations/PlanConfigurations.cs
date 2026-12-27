@@ -16,6 +16,7 @@ namespace GymManagementSystem.Configurations
                 TB.HasCheckConstraint("CK_DurationDays", "DurationDays between 1 and 365");
 
             });
+            builder.Property(P => P.Price).HasPrecision(18, 2);
         }
     }
 }

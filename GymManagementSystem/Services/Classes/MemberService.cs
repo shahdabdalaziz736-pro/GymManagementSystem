@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using AutoMapper.Execution;
 using GymManagementSystem.Entities;
 using GymManagementSystem.Repositories.Interfaces;
@@ -10,20 +10,22 @@ namespace GymManagementSystem.Services.Classes
 {
     public class MemberService : IMemberService
     {
-
         private readonly IMemberRepository _memberRepo;
         private readonly IMapper _mapper;
         private readonly IMembershipRepository _membershipRepo;
         private readonly IAttachmentService _attachmentService;
+        private readonly IBookingRepository _bookingRepo;
         private const string PhotosFolder = "MembersPictures";
         public MemberService(IMemberRepository memberRepo,
                         IMembershipRepository membershipRepo,
                         IAttachmentService attachmentService,
+                        IBookingRepository bookingRepo,
                         IMapper mapper)
         {
             _memberRepo = memberRepo;
             _membershipRepo = membershipRepo;
             _attachmentService = attachmentService;
+            _bookingRepo = bookingRepo;
             _mapper = mapper;
         }
 
@@ -41,7 +43,6 @@ namespace GymManagementSystem.Services.Classes
             if (isEmailExists)
                 return false;
 
-           
             await using var photoStream = model.PhotoFile.OpenReadStream();
             var photo = await _attachmentService.UploadAsync(photoStream, model.PhotoFile.FileName, PhotosFolder, ct);
             if (string.IsNullOrEmpty(photo))
@@ -55,7 +56,7 @@ namespace GymManagementSystem.Services.Classes
                 _attachmentService.Delete(photo, PhotosFolder);
 
             return result > 0;
-  
+
         }
 
         public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
@@ -71,21 +72,27 @@ namespace GymManagementSystem.Services.Classes
             if (hasCurrentMemberships)
                 return false;
 
-            return await _memberRepo.DeleteAsync(member, ct) > 0;
+            var hasUpcomingBookings = await _bookingRepo.AnyAsync(
+                B => B.MemberId == id && B.Session.EndDate > DateTime.Now, ct);
+
+            if (hasUpcomingBookings)
+                return false;
+
+            var photo = member.Photo;
+
+            var deleted = await _memberRepo.DeleteAsync(member, ct) > 0;
+
+            if (deleted && !string.IsNullOrEmpty(photo))
+                _attachmentService.Delete(photo, PhotosFolder);
+
+            return deleted;
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
         {
             var members = await _memberRepo.GetAllAsync(ct);
             return _mapper.Map<IEnumerable<Member>, IEnumerable<MemberViewModel>>(members);
-            //return members.Select(M => new MemberViewModel()
-            //{
-            //    Id = M.Id,
-            //    Name = M.Name,
-            //    Email = M.Email,
-            //    Phone = M.Phone,
-            //    Gender = M.Gender.ToString()
-            //});
+
         }
 
         public async Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int id, CancellationToken ct = default)
@@ -96,20 +103,6 @@ namespace GymManagementSystem.Services.Classes
 
             return _mapper.Map<Member, MemberDetailsViewModel>(member);
 
-            //return new MemberDetailsViewModel()
-            //{
-            //    Id = member.Id,
-            //    Name = member.Name,
-            //    Email = member.Email,
-            //    Phone = member.Phone,
-            //    Gender = member.Gender.ToString(),
-            //    DateOfBirth = member.DateOfBirth.ToString(),
-            //    Address = $"{member.Address.BuildingNumber}-{member.Address.Street}-{member.Address.City}",
-            //    PlanName = member.MemberShips.FirstOrDefault()?.Plan.Name,
-            //    MembershipStatus = member.MemberShips.FirstOrDefault()?.status,
-            //    MembershipStartDate = member.MemberShips.FirstOrDefault()?.StartDate.ToString(),
-            //    MembershipEndDate = member.MemberShips.FirstOrDefault()?.EndDate.ToString()
-            //};
         }
 
         public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
@@ -143,7 +136,6 @@ namespace GymManagementSystem.Services.Classes
         {
             return await _memberRepo.GetPhotoAsync(id, ct);
         }
-
 
     }
 }

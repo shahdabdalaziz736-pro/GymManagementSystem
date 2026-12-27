@@ -1,4 +1,4 @@
-﻿using GymManagementSystem.Repositories.Interfaces;
+using GymManagementSystem.Repositories.Interfaces;
 using GymManagementSystem.Services.Interfaces;
 using GymManagementSystem.ViewModels.Plans;
 
@@ -38,7 +38,7 @@ namespace GymManagementSystem.Services.Classes
                 return null;
             }
 
-            var hasCurrentMemberships = await _membershipRepo.AnyAsync(M => M.Id == id && M.EndDate > DateTime.Now, ct);
+            var hasCurrentMemberships = await _membershipRepo.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
             if (hasCurrentMemberships)
             {
                 return null;
@@ -57,7 +57,7 @@ namespace GymManagementSystem.Services.Classes
         {
             var plan = await _planRepo.GetByIdAsync(id, ct);
             if (plan is null) return false;
-            var hasCurrentMemberships = await _membershipRepo.AnyAsync(M => M.Id == id && M.EndDate > DateTime.Now, ct);
+            var hasCurrentMemberships = await _membershipRepo.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
             if (hasCurrentMemberships && plan.IsActive) return false;
             plan.IsActive = !plan.IsActive;
             plan.UpdatedAt = DateTime.Now;
@@ -67,14 +67,13 @@ namespace GymManagementSystem.Services.Classes
 
         public async Task<bool> UpdatePlanAsync(int id, UpdatedPlanViewModel updatedPlan, CancellationToken ct = default)
         {
-
             var plan = await _planRepo.GetByIdAsync(id, ct);
             if (plan is null || !plan.IsActive)
             {
                 return false;
             }
 
-            var hasCurrentMemberships = await _membershipRepo.AnyAsync(M => M.Id == id && M.EndDate > DateTime.Now, ct);
+            var hasCurrentMemberships = await _membershipRepo.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
             if (hasCurrentMemberships)
             {
                 return false;
@@ -87,8 +86,7 @@ namespace GymManagementSystem.Services.Classes
 
             var result = await _planRepo.UpdateAsync(ct);
             return result > 0;
-        
-        
+
     }
     }
 }

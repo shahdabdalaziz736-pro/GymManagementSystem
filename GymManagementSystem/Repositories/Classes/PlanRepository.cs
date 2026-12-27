@@ -8,8 +8,7 @@ namespace GymManagementSystem.Repositories.Classes
 {
     public class PlanRepository : GenericRepository<Plan>, IPlanRepository
     {
-       
-        public PlanRepository(GymDbContext dbContext) : base(dbContext)
+        public PlanRepository(GymDbContext dbContext, ILogger<GenericRepository<Plan>> logger) : base(dbContext, logger)
         {
         }
 

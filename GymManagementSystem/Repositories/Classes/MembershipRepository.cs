@@ -8,8 +8,7 @@ namespace GymManagementSystem.Repositories.Classes
 {
     public class MembershipRepository : GenericRepository<MemberShip>, IMembershipRepository
     {
-  
-        public MembershipRepository(GymDbContext dbContext) : base(dbContext)
+        public MembershipRepository(GymDbContext dbContext, ILogger<GenericRepository<MemberShip>> logger) : base(dbContext, logger)
         {
         }
 
@@ -29,12 +28,11 @@ namespace GymManagementSystem.Repositories.Classes
 
         public async Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime dateTime, CancellationToken ct = default)
         {
-                  
             return await _dbContext.MemberShips.AsNoTracking()
                                     .Where(M => M.MemberId == memberId && M.EndDate > dateTime)
                                     .Select(M => M.EndDate)
                                     .MaxAsync(endDate => (DateTime?)endDate, ct);
-        
+
     }
     }
 }

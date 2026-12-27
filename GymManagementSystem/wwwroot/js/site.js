@@ -62,9 +62,7 @@
             });
         }));
 
-    // ---------- Live search + status tabs (they work together) ----------
-    // <input data-search="#target">         filters children marked [data-search-item]
-    // <div class="tabs" data-tabs="#target"> buttons with data-filter match [data-status]
+    
     function applyFilters(container) {
         const q = (container.dataset.query || "").trim().toLowerCase();
         const f = container.dataset.filter || "All";

@@ -1,4 +1,5 @@
 using GymManagementSystem.Services.Interfaces;
+using GymManagementSystem.ViewModels.Bookings;
 using GymManagementSystem.ViewModels.Sessions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,10 +11,12 @@ namespace GymManagementSystem.Controllers
     public class SessionController : Controller
     {
         private readonly ISessionService _sessionService;
+        private readonly IBookingService _bookingService;
 
-        public SessionController(ISessionService sessionService)
+        public SessionController(ISessionService sessionService, IBookingService bookingService)
         {
             _sessionService = sessionService;
+            _bookingService = bookingService;
         }
 
         private async Task PopulateTrainersAsync(CancellationToken ct, int? selectedTrainerId = null)
@@ -32,15 +35,16 @@ namespace GymManagementSystem.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id, CancellationToken ct)
         {
-            var result = await _sessionService.GetSessionDetailsAsync(id, ct);
+            var session = await _sessionService.GetSessionDetailsAsync(id, ct);
+            var attendance = await _bookingService.GetAttendanceAsync(id, ct);
 
-            if (result is null)
+            if (session is null || attendance is null)
             {
                 TempData["ErrorMessage"] = "Session not found";
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(result);
+            return View(new SessionDetailsViewModel { Session = session, Attendance = attendance });
         }
 
         [HttpGet]
@@ -48,7 +52,6 @@ namespace GymManagementSystem.Controllers
         {
             await PopulateTrainersAsync(ct);
 
-          
             var start = DateTime.Now.AddHours(1);
             start = new DateTime(start.Year, start.Month, start.Day, start.Hour, 0, 0);
 
@@ -139,7 +142,6 @@ namespace GymManagementSystem.Controllers
             return View(session);
         }
 
-     
         [HttpPost]
         public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
         {

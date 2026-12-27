@@ -1,4 +1,4 @@
-﻿using GymManagementSystem.Services.Interfaces;
+using GymManagementSystem.Services.Interfaces;
 
 namespace GymManagementSystem.Services.Classes
 {
@@ -9,13 +9,11 @@ namespace GymManagementSystem.Services.Classes
         private readonly ILogger<AttachmentService> _logger;
         private readonly IWebHostEnvironment _env;
 
-
         public AttachmentService(ILogger<AttachmentService> logger, IWebHostEnvironment env)
         {
             _logger = logger;
             _env = env;
         }
-
 
         public bool Delete(string fileName, string folderName)
         {
@@ -58,11 +56,8 @@ namespace GymManagementSystem.Services.Classes
             return (fs, contentType);
         }
 
-
-
         public async Task<string?> UploadAsync(Stream fileStream, string fileName, string folderName, CancellationToken ct = default)
         {
-
             if (fileStream is null || !fileStream.CanRead || fileStream.Length == 0)
             {
                 _logger.LogWarning("Rejected Upload: stream is empty or not readable");
@@ -82,6 +77,12 @@ namespace GymManagementSystem.Services.Classes
                 return null;
             }
 
+            if (!HasValidImageSignature(fileStream, extension))
+            {
+                _logger.LogWarning("Rejected Upload: file content is not a real {Extension} image", extension);
+                return null;
+            }
+
             var folderPath = GetFolderPath(folderName);
             Directory.CreateDirectory(folderPath);
 
@@ -90,7 +91,6 @@ namespace GymManagementSystem.Services.Classes
 
             try
             {
-
                 await using var fs = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
                 await fileStream.CopyToAsync(fs, ct);
                 return storedFileName;
@@ -102,11 +102,25 @@ namespace GymManagementSystem.Services.Classes
             }
         }
 
+        private static bool HasValidImageSignature(Stream stream, string extension)
+        {
+            var header = new byte[8];
+            var read = stream.Read(header, 0, header.Length);
+            stream.Position = 0;
+
+            return extension switch
+            {
+                ".png" => read >= 8 && header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47,
+                ".jpg" or ".jpeg" => read >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+                _ => false
+            };
+        }
+
         private string GetFolderPath(string folderName)
         {
             return Path.Combine(_env.ContentRootPath, folderName);
         }
 
     }
-    
+
 }

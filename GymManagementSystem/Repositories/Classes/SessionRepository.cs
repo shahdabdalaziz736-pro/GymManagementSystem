@@ -7,7 +7,7 @@ namespace GymManagementSystem.Repositories.Classes
 {
     public class SessionRepository : GenericRepository<Session>, ISessionRepository
     {
-        public SessionRepository(GymDbContext dbContext) : base(dbContext)
+        public SessionRepository(GymDbContext dbContext, ILogger<GenericRepository<Session>> logger) : base(dbContext, logger)
         {
         }
 

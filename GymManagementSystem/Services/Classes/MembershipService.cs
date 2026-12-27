@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using GymManagementSystem.Entities;
 using GymManagementSystem.Repositories.Interfaces;
 using GymManagementSystem.Services.Interfaces;
@@ -24,8 +24,8 @@ namespace GymManagementSystem.Services.Classes
 
         public async Task<bool> CreateMembershipAsync(CreateMembershipViewModel model, CancellationToken ct = default)
         {
-            var isMemberExists = await _memberRepo.AnyAsync(M => M.Id == model.MemberId, ct);
-            if (!isMemberExists)
+            var member = await _memberRepo.FirstOrDefaultAsync(M => M.Id == model.MemberId, true, ct);
+            if (member is null)
                 return false;
 
             var plan = await _planRepo.GetByIdAsync(model.PlanId, ct);
@@ -49,16 +49,17 @@ namespace GymManagementSystem.Services.Classes
                 CreatedAt = DateTime.Now
             };
 
+            member.UpdatedAt = DateTime.Now;
+
             return await _membershipRepo.AddAsync(membership, ct) > 0;
         }
 
         public async Task<IEnumerable<MembershipViewModel>> GetAllMembershipsAsync(CancellationToken ct = default)
         {
-     
             var memberships = await _membershipRepo.GetAllMembershipsWithMemberAndPlanAsync(ct: ct);
 
             return _mapper.Map<IEnumerable<MembershipViewModel>>(memberships);
-     
+
     }
         public async Task<IEnumerable<MemberSelectListViewModel>> GetMembersForDropDownAsync(CancellationToken ct = default)
         {
@@ -74,7 +75,6 @@ namespace GymManagementSystem.Services.Classes
 
         public async Task<bool> CancelMembershipAsync(int membershipId, CancellationToken ct = default)
         {
-            
             var membership = await _membershipRepo.FirstOrDefaultAsync(
                 M => M.Id == membershipId && M.EndDate > DateTime.Now, tracking: true, ct);
 
@@ -83,12 +83,10 @@ namespace GymManagementSystem.Services.Classes
 
             if (membership.StartDate > DateTime.Now)
             {
-                
                 return await _membershipRepo.DeleteAsync(membership, ct) > 0;
             }
             else
             {
-               
                 membership.EndDate = DateTime.Now;
                 membership.UpdatedAt = DateTime.Now;
                 return await _membershipRepo.UpdateAsync(ct) > 0;

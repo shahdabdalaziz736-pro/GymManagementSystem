@@ -1,4 +1,4 @@
-﻿using GymManagementSystem.Entities;
+using GymManagementSystem.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,7 +8,6 @@ namespace GymManagementSystem.Configurations
     {
         public void Configure(EntityTypeBuilder<T> builder)
         {
-
             builder.Property(U => U.Name)
              .HasColumnType("varchar")
              .HasMaxLength(50);
@@ -18,6 +17,9 @@ namespace GymManagementSystem.Configurations
              .HasMaxLength(11);
 
             builder.HasIndex(U => U.Email)
+                .IsUnique();
+
+            builder.HasIndex(U => U.Phone)
                 .IsUnique();
 
             builder.ToTable(TB =>

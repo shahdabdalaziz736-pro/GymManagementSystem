@@ -1,4 +1,4 @@
-﻿using GymManagementSystem.Contexts;
+using GymManagementSystem.Contexts;
 using GymManagementSystem.Entities;
 using GymManagementSystem.Repositories.Classes;
 using GymManagementSystem.Repositories.Interfaces;
@@ -10,20 +10,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GymManagementSystem.Controllers
 {
-  
+    [Authorize]
     public class PlanController : Controller
     {
-
-
         private readonly IPlanService _planService;
 
         public PlanController(IPlanService planService)
         {
-     
             _planService = planService;
         }
-
-
 
         [HttpGet]
         public async Task<IActionResult> Index(CancellationToken ct)
@@ -48,7 +43,6 @@ namespace GymManagementSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit([FromRoute]  int id  , UpdatedPlanViewModel updatedPlan , CancellationToken ct)
         {
-
             if (!ModelState.IsValid)
             {
                 return View(updatedPlan);
@@ -74,5 +68,4 @@ namespace GymManagementSystem.Controllers
         }
     }
 }
-
 

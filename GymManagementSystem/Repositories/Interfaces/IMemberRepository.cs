@@ -6,5 +6,7 @@ namespace GymManagementSystem.Repositories.Interfaces
     {
         Task<Member?> GetMemberWithMembershipAsync(int id, CancellationToken ct = default);
         Task<string?> GetPhotoAsync(int id, CancellationToken ct = default);
+
+        Task<IEnumerable<Member>> GetBookableMembersAsync(int sessionId, DateTime sessionStart, CancellationToken ct = default);
     }
 }

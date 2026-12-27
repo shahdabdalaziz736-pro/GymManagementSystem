@@ -7,8 +7,7 @@ namespace GymManagementSystem.Repositories.Classes
 {
     public class MemberRepository : GenericRepository<Member>, IMemberRepository
     {
-   
-        public MemberRepository(GymDbContext dbContext) : base(dbContext)
+        public MemberRepository(GymDbContext dbContext, ILogger<GenericRepository<Member>> logger) : base(dbContext, logger)
         {
         }
 
@@ -29,6 +28,14 @@ namespace GymManagementSystem.Repositories.Classes
                                     .Where(M => M.Id == id)
                                     .Select(M => M.Photo)
                                     .FirstOrDefaultAsync(ct);
+        }
+        public async Task<IEnumerable<Member>> GetBookableMembersAsync(int sessionId, DateTime sessionStart, CancellationToken ct = default)
+        {
+            return await _dbContext.Members.AsNoTracking()
+                .Where(M => M.MemberShips.Any(Mb => Mb.StartDate <= sessionStart && Mb.EndDate > sessionStart)
+                         && !_dbContext.Bookings.Any(B => B.SessionId == sessionId && B.MemberId == M.Id))
+                .OrderBy(M => M.Name)
+                .ToListAsync(ct);
         }
     }
 }

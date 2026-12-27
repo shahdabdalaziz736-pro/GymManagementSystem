@@ -6,7 +6,6 @@ using System.Diagnostics;
 
 namespace GymManagementSystem.Controllers
 {
-
     [Authorize]
     public class HomeController : Controller
     {
@@ -32,6 +31,14 @@ namespace GymManagementSystem.Controllers
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
+        [AllowAnonymous]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Status(int code)
+        {
+            Response.StatusCode = code;
+            return View(code);
         }
     }
 }

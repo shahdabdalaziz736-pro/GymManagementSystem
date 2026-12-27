@@ -9,10 +9,12 @@ namespace GymManagementSystem.Repositories.Classes
     public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
     {
         protected readonly GymDbContext _dbContext;
+        protected readonly ILogger<GenericRepository<T>> _logger;
 
-        public GenericRepository(GymDbContext dbContext)
+        public GenericRepository(GymDbContext dbContext, ILogger<GenericRepository<T>> logger)
         {
             _dbContext = dbContext;
+            _logger = logger;
         }
 
         public async Task<IEnumerable<T>> GetAllAsync(CancellationToken ct = default)
@@ -56,25 +58,26 @@ namespace GymManagementSystem.Repositories.Classes
             return await SaveAsync(ct);
         }
 
-        private async Task<int> SaveAsync(CancellationToken ct = default)
-        {
-            try
-            {
-                return await _dbContext.SaveChangesAsync(ct);
-            }
-            catch (DbUpdateException ex)
-            {
-                Console.WriteLine(ex);
-                return 0;
-            }
-        }
-
         public async Task<int> CountAsync(Expression<Func<T, bool>>? predicate = null, CancellationToken ct = default)
         {
             if (predicate is not null)
                 return await _dbContext.Set<T>().CountAsync(predicate, ct);
 
             return await _dbContext.Set<T>().CountAsync(ct);
+        }
+
+        private async Task<int> SaveAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                return await _dbContext.SaveChangesAsync(ct);
+            }
+
+            catch (DbUpdateException ex) when (ex is not DbUpdateConcurrencyException)
+            {
+                _logger.LogError(ex, "Database update failed for {Entity}", typeof(T).Name);
+                return 0;
+            }
         }
     }
 }

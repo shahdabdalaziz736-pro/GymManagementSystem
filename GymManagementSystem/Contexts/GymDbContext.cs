@@ -1,4 +1,4 @@
-﻿using GymManagementSystem.Entities;
+using GymManagementSystem.Entities;
 using GymManagementSystem.Entities.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -10,9 +10,8 @@ namespace GymManagementSystem.Contexts
     {
         public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)
         {
-
         }
-     
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -23,5 +22,6 @@ namespace GymManagementSystem.Contexts
         public DbSet<MemberShip> MemberShips { get; set; }
         public DbSet<Member> Members { get; set; }
         public DbSet<Session> Sessions { get; set; }
+        public DbSet<Booking> Bookings { get; set; }
     }
 }

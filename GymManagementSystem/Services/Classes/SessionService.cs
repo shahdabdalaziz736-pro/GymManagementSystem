@@ -40,14 +40,14 @@ namespace GymManagementSystem.Services.Classes
 
         public async Task<(bool IsSuccess, string? Error)> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default)
         {
-            
-            var trainerExists = await _trainerRepo.AnyAsync(T => T.Id == model.TrainerId, ct);
-            if (!trainerExists)
+            var trainer = await _trainerRepo.FirstOrDefaultAsync(T => T.Id == model.TrainerId, true, ct);
+            if (trainer is null)
                 return (false, "The selected trainer doesn't exist");
 
-           
             if (await HasTrainerConflictAsync(model.TrainerId, model.StartDate, model.EndDate, null, ct))
                 return (false, "This trainer already has a session at this time");
+
+            trainer.UpdatedAt = DateTime.Now;
 
             var session = _mapper.Map<Session>(model);
 
@@ -60,7 +60,6 @@ namespace GymManagementSystem.Services.Classes
         {
             var session = await _sessionRepo.FirstOrDefaultAsync(S => S.Id == id, false, ct);
 
-           
             if (session is null || session.StartDate <= DateTime.Now)
                 return null;
 
@@ -77,12 +76,14 @@ namespace GymManagementSystem.Services.Classes
             if (session.StartDate <= DateTime.Now)
                 return (false, "Only upcoming sessions can be edited");
 
-            var trainerExists = await _trainerRepo.AnyAsync(T => T.Id == model.TrainerId, ct);
-            if (!trainerExists)
+            var trainer = await _trainerRepo.FirstOrDefaultAsync(T => T.Id == model.TrainerId, true, ct);
+            if (trainer is null)
                 return (false, "The selected trainer doesn't exist");
 
             if (await HasTrainerConflictAsync(model.TrainerId, model.StartDate, model.EndDate, id, ct))
                 return (false, "This trainer already has a session at this time");
+
+            trainer.UpdatedAt = DateTime.Now;
 
             _mapper.Map(model, session);
             session.UpdatedAt = DateTime.Now;
@@ -99,7 +100,6 @@ namespace GymManagementSystem.Services.Classes
             if (session is null)
                 return (false, "Session not found");
 
-            
             var now = DateTime.Now;
             if (session.StartDate <= now && session.EndDate > now)
                 return (false, "An ongoing session can't be deleted");
@@ -109,7 +109,6 @@ namespace GymManagementSystem.Services.Classes
             return result > 0 ? (true, null) : (false, "Failed to delete the session");
         }
 
-       
         private Task<bool> HasTrainerConflictAsync(int trainerId, DateTime start, DateTime end, int? excludedSessionId, CancellationToken ct)
         {
             return _sessionRepo.AnyAsync(S =>
