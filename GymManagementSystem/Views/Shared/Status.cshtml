@@ -1,0 +1,21 @@
+@model int
+@{
+    ViewData["Title"] = "Oops";
+
+    var (title, message) = Model switch
+    {
+        404 => ("Page not found", "The page you are looking for doesn't exist or was moved."),
+        403 => ("Access denied", "You don't have permission to open this page."),
+        429 => ("Too many requests", "You tried too many times in a short time. Please wait a minute and try again."),
+        _ => ("Something went wrong", "An unexpected error happened. Please try again.")
+    };
+}
+
+<div class="card-r error-card">
+    <div class="confirm-icon"><i class="bi bi-exclamation-triangle"></i></div>
+    <p class="muted" style="margin:0 0 4px;font-weight:700">Error @Model</p>
+    <h2 class="fw-800" style="margin:0 0 8px">@title</h2>
+    <p class="muted" style="margin:0 0 20px">@message</p>
+
+    <a class="btn-r btn-primary-r" asp-controller="Home" asp-action="Index"><i class="bi bi-arrow-left"></i> Back to dashboard</a>
+</div>

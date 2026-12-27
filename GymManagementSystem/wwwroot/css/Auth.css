@@ -1,0 +1,85 @@
+/* =========================================================
+   Auth pages (Login, Forget / Reset password, Access denied)
+   Used by Views/Shared/_AuthLayout.cshtml  (load AFTER route.css)
+   ========================================================= */
+
+.auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    background: var(--surface);
+}
+
+.auth-side {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    padding: 44px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--brand-950);
+    background-image:
+        radial-gradient(640px 320px at 100% 0%, rgba(74, 222, 128, .22), transparent 60%),
+        linear-gradient(150deg, var(--brand-950), var(--brand-800));
+}
+
+.auth-side::after {
+    content: "";
+    position: absolute;
+    right: -120px;
+    bottom: -140px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    border: 56px solid rgba(74, 222, 128, .06);
+    pointer-events: none;
+}
+
+.auth-side .brand { padding: 0; border: 0; }
+
+.auth-pitch h2 { font-size: 34px; line-height: 1.2; font-weight: 800; margin: 0 0 14px; max-width: 440px; letter-spacing: -.02em; }
+.auth-pitch p { color: #a7c4bb; margin: 0 0 26px; max-width: 420px; line-height: 1.6; }
+
+.auth-points { display: grid; gap: 12px; }
+.auth-points div { display: flex; align-items: center; gap: 12px; color: #d3e6df; font-weight: 600; font-size: 14.5px; }
+.auth-points i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(74, 222, 128, .14); color: var(--accent); }
+
+.auth-foot { color: #6f9488; font-size: 13px; }
+
+.auth-main { display: grid; place-items: center; padding: 40px 24px; background: var(--bg); }
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 34px 34px 30px;
+}
+
+.auth-icon { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: var(--brand-soft); color: var(--brand); margin-bottom: 18px; }
+.auth-icon.ok { background: var(--ok-bg); color: var(--ok); }
+.auth-icon.danger { background: var(--danger-bg); color: var(--danger); }
+
+.auth-title { font-size: 24px; font-weight: 800; color: var(--ink); margin: 0 0 6px; letter-spacing: -.02em; }
+.auth-sub { color: var(--muted); margin: 0 0 24px; font-size: 14.5px; line-height: 1.55; }
+
+.auth-card .field { margin-bottom: 16px; }
+.auth-card .form-alert, .auth-card .validation-summary-errors { margin: 0 0 18px; }
+
+.auth-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 22px; font-size: 14px; }
+
+.check-r { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-weight: 600; cursor: pointer; }
+.check-r input { width: 17px; height: 17px; accent-color: var(--brand); }
+
+.btn-block { width: 100%; padding: 12px 18px; }
+
+.auth-back { display: flex; justify-content: center; gap: 6px; margin-top: 20px; font-size: 14px; font-weight: 600; }
+.auth-note { margin-top: 18px; }
+
+@media (max-width: 900px) {
+    .auth { grid-template-columns: 1fr; }
+    .auth-side { display: none; }
+}
